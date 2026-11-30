@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}RTI · School Companion{% endblock %}
+{% block content %}
+<div class="page-title"><div><span class="eyebrow">RTI Scheduler</span><h1>Your intervention schedule</h1><p>Choose sessions manually or let grade-aware priorities handle open days.</p></div><a class="button secondary" href="{{ url_for('settings') }}">Automation settings</a></div>
+{% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+{% if not connected %}<section class="panel empty"><h2>Connect RTI first</h2><p>Add your ClassLink email and password in Settings.</p><a class="button primary" href="{{ url_for('settings') }}">Connect RTI</a></section>
+{% elif schedule %}
+  {% for day in schedule.days %}
+  <section class="panel rti-day {{ 'disabled' if not day.selectable else '' }} {{ 'locked' if day.locked else '' }}">
+    <div class="section-head"><div><h2>{{ day.name }}</h2><span>{{ day.status }}</span></div>{% if day.locked %}<span class="pill locked">Locked</span>{% elif day.selectable %}<span class="pill {{ 'good' if day.sessions else 'warn' }}">{{ 'Chosen' if day.sessions else 'Needs a session' }}</span>{% endif %}</div>
+    {% if day.sessions %}<ul class="session-list">{% for item in day.sessions %}<li><div><strong>{{ item.name }}</strong><span>{{ item.instructor.firstName }} {{ item.instructor.lastName }}</span></div><span>{{ item.room }}</span></li>{% endfor %}</ul>{% else %}<p class="empty">No session selected.</p>{% endif %}
+    {% if day.selectable %}<a class="button secondary full" href="{{ url_for('rti_choose', day_id=day.schedule_id, name=day.name, changing='1' if day.sessions else '0') }}">{{ 'Change session' if day.sessions else 'Choose session' }}</a>{% endif %}
+  </section>
+  {% endfor %}
+{% endif %}
+{% endblock %}

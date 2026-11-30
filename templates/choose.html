@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Choose RTI · School Companion{% endblock %}
+{% block content %}
+<div class="page-title"><div><span class="eyebrow">RTI Scheduler</span><h1>{{ day_name }}</h1><p>Select an open session.</p></div></div>
+<form method="post" action="{{ url_for('rti_enroll', day_id=day_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="choice-grid">{% for item in info.sessions %}<label class="choice-card"><input type="radio" name="session_id" value="{{ item.id }}" required><span><strong>{{ item.name }}</strong><small>{{ item.instructor }} · {{ item.room }}</small><small>{{ item.enrolled }} / {{ item.capacity }} enrolled</small></span></label>{% endfor %}</div>
+  {% if info.sessions %}<div class="action-row"><button class="primary" type="submit">Confirm session</button><a class="button secondary" href="{{ url_for('rti_schedule') }}">Cancel</a></div>{% else %}<div class="panel empty">No open sessions are available.</div>{% endif %}
+</form>
+{% endblock %}

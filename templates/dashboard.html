@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <div><span class="eyebrow">Today at a glance</span><h1>{{ schedule.student or 'School dashboard' }}</h1><p>{{ schedule.school or 'Skyward and RTI in one workspace' }}</p></div>
+  <div class="hero-stat"><strong>{{ schedule.classes|length }}</strong><span>classes</span></div>
+</div>
+<div class="dashboard-grid">
+  <section class="panel span-2">
+    <div class="section-head"><div><span class="eyebrow">Skyward</span><h2>Class schedule</h2></div><a class="text-link" href="{{ url_for('skyward_schedule') }}">View classes</a></div>
+    {% if schedule.classes %}
+      <div class="class-strip">
+      {% for class in schedule.classes[:6] %}
+        <div><span>Period {{ class.period }}</span><strong>{{ class.course }}</strong><small>{{ class.teacher }}</small></div>
+      {% endfor %}
+      </div>
+    {% else %}<p class="empty">No saved Skyward schedule yet.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <span class="eyebrow">Automation</span><h2>{{ 'On' if config.rti_enabled else 'Off' }}</h2>
+    <p class="muted">Checks at midnight and noon.</p>
+    <dl class="facts"><div><dt>Last check</dt><dd>{{ last_run }}</dd></div><div><dt>Next check</dt><dd>{{ next_run }}</dd></div></dl>
+    <a class="button secondary" href="{{ url_for('settings') }}">Manage priorities</a>
+  </section>
+  <section class="panel">
+    <span class="eyebrow">Grade-aware RTI</span><h2>{{ low_classes|length }} active {{ 'priority' if low_classes|length == 1 else 'priorities' }}</h2>
+    {% if not config.grade_priority_enabled %}<p class="muted">This feature is off by default. Enable it when you are ready.</p>
+    {% elif low_classes %}<ul class="compact-list">{% for rule in low_classes %}<li><strong>{{ rule.class_name }}</strong><span>{{ rule.grade }} · threshold {{ rule.threshold }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted">No enabled class is currently at or below its threshold.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <span class="eyebrow">RTI</span><h2>{{ 'Connected' if config.rti_email else 'Not connected' }}</h2>
+    <p class="muted">{{ config.rti_email or 'Add your ClassLink credentials in Settings.' }}</p>
+    <a class="button secondary" href="{{ url_for('rti_schedule') }}">Open RTI schedule</a>
+  </section>
+</div>
+{% endblock %}

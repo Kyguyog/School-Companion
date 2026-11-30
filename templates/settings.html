@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Settings · School Companion{% endblock %}
+{% block content %}
+<div class="page-title"><div><span class="eyebrow">Automation</span><h1>RTI priority settings</h1><p>Grade-driven priorities are checked first. The normal priority list is used next.</p></div>
+<div class="page-actions"><form method="post" action="{{ url_for('run_automation') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary" type="submit">Run check now</button></form><form method="post" action="{{ url_for('run_forceful_automation') }}" onsubmit="return confirm('Forceful check may replace RTI sessions you already selected. Continue?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger-button" type="submit">Run forceful check now</button></form></div></div>
+<form method="post" id="settingsForm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="semester" value="{{ semester }}">
+  <section class="panel settings-section">
+    <div class="section-head"><div><span class="eyebrow">Connection</span><h2>RTI account</h2></div><span class="pill {{ 'good' if config.rti_email else 'warn' }}">{{ 'Connected' if config.rti_email else 'Not connected' }}</span></div>
+    <div class="field-grid"><label>ClassLink email<input name="rti_email" type="email" value="{{ config.rti_email }}" autocomplete="username"></label><label>ClassLink password<input name="rti_password" type="password" autocomplete="new-password" placeholder="Leave blank to keep saved password"></label></div>
+    <label class="switch-row"><span><strong>Automatic RTI chooser</strong><small>Runs daily at midnight and noon.</small></span><input type="checkbox" name="rti_enabled" value="1" {% if config.rti_enabled %}checked{% endif %}></label>
+    <p class="muted">Last automated check: {{ last_run }}</p>
+  </section>
+
+  <section class="panel settings-section">
+    <div class="section-head"><div><span class="eyebrow">First priority</span><h2>Grade-aware classes</h2><p>When a class is at or below its threshold, its RTI keyword moves ahead of the normal list.</p></div><label class="semester-picker" for="settingsSemester">Semester<select id="settingsSemester" onchange="window.location='{{ url_for('settings') }}?semester='+this.value"><option value="sem1" {% if semester == 'sem1' %}selected{% endif %}>Semester 1</option><option value="sem2" {% if semester == 'sem2' %}selected{% endif %}>Semester 2</option></select></label></div>
+    <label class="switch-row feature-switch"><span><strong>Use grades to prioritize RTI</strong><small>Off by default. Requires a saved Skyward password.</small></span><input type="checkbox" name="grade_priority_enabled" value="1" {% if config.grade_priority_enabled %}checked{% endif %}></label>
+    {% if classes %}<div class="class-priority-list">
+    {% for class in classes %}
+      <div class="class-priority">
+        <input type="hidden" name="class_key[]" value="{{ class.key }}">
+        <label class="class-toggle"><input type="checkbox" name="class_enabled[]" value="{{ class.key }}" {% if class.enabled %}checked{% endif %}><span><strong>{{ class.course }}</strong><small>Period {{ class.period }} · current grade {{ class.current_grade }}</small></span></label>
+        <label>Trigger at or below<select name="threshold[]">{% for grade in grade_choices %}<option value="{{ grade }}" {% if class.threshold == grade %}selected{% endif %}>{{ grade }}</option>{% endfor %}</select></label>
+        <label>RTI session keyword<input name="match_keyword[]" value="{{ class.match_keyword }}" placeholder="Session name keyword"></label>
+      </div>
+    {% endfor %}</div>{% else %}<p class="empty">Refresh Skyward to load classes.</p>{% endif %}
+  </section>
+
+  <section class="panel settings-section">
+    <div class="section-head"><div><span class="eyebrow">Fallback priority</span><h2>Normal priority list</h2><p>First matching row wins. Use the controls to change the order.</p></div><button class="secondary compact" id="addRule" type="button">Add rule</button></div>
+    <div id="rules" class="rule-list">
+      {% for rule in config.rti_rules %}
+      <div class="rule-row">
+        <span class="drag-index">{{ loop.index }}</span>
+        <select name="category[]">{% for value, label in categories %}<option value="{{ value }}" {% if rule.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <input name="keyword[]" value="{{ rule.keyword }}" placeholder="Keyword">
+        <div class="rule-actions"><button type="button" class="icon-button move-up" aria-label="Move rule up">↑</button><button type="button" class="icon-button move-down" aria-label="Move rule down">↓</button><button type="button" class="icon-button danger remove-rule" aria-label="Remove rule">×</button></div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="sticky-save"><button class="primary" type="submit">Save all settings</button></div>
+</form>
+<template id="ruleTemplate"><div class="rule-row"><span class="drag-index"></span><select name="category[]">{% for value, label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select><input name="keyword[]" placeholder="Keyword"><div class="rule-actions"><button type="button" class="icon-button move-up" aria-label="Move rule up">↑</button><button type="button" class="icon-button move-down" aria-label="Move rule down">↓</button><button type="button" class="icon-button danger remove-rule" aria-label="Remove rule">×</button></div></div></template>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign in · School Companion{% endblock %}
+{% block page_class %}login-page{% endblock %}
+{% block content %}
+<section class="login-shell">
+  <div class="login-copy">
+    <span class="eyebrow">One place for the school day</span>
+    <h1>Your classes, grades, and RTI schedule—working together.</h1>
+    <p>School Companion uses Skyward grades to help prioritize the RTI sessions that need your attention.</p>
+  </div>
+  <form class="panel login-card" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Sign in with Skyward</h2>
+    <p class="muted">Existing saved users can leave the password blank.</p>
+    <label>Skyward username<input name="username" autocomplete="username" required autofocus></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password"></label>
+    <label class="check"><input type="checkbox" name="save_password" value="1" checked> Save encrypted password for grade-aware RTI automation</label>
+    <button class="primary" type="submit">Open School Companion</button>
+  </form>
+</section>
+{% endblock %}
