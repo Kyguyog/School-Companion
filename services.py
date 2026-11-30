@@ -263,4 +263,6 @@ def run_auto_choice(username, config=None, force_existing=False):
             report["skipped"].append(f"{day_name}: {exc}")
             report["log"].append(f"{day_name}: skipped because its session cannot be changed.")
             continue
+    if report["enrolled"]:
+        storage.clear_rti_schedule_cache(username)
     return report
