@@ -3,6 +3,7 @@ import os
 import re
 import secrets
 import threading
+import time
 
 from cryptography.fernet import Fernet, InvalidToken
 
@@ -88,6 +89,8 @@ def default_config(username):
         "rti_rules": [],
         "grade_priority_enabled": False,
         "grade_classes": {},
+        "calendar_url": "",
+        "calendar_day_rules": None,
         "last_run": None,
     }
 
@@ -177,3 +180,39 @@ def load_grade_cache(username):
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def cache_is_fresh(username, filename, max_age_seconds):
+    try:
+        return time.time() - os.path.getmtime(user_path(username, filename)) < max_age_seconds
+    except OSError:
+        return False
+
+
+def save_rti_schedule_cache(username, schedule):
+    ensure_user(username)
+    path = user_path(username, "rti_schedule_cache.json")
+    temporary = path + ".tmp"
+    with _LOCK:
+        with open(temporary, "w", encoding="utf-8") as handle:
+            json.dump({"cached_at": time.time(), "schedule": schedule}, handle, separators=(",", ":"))
+        os.replace(temporary, path)
+
+
+def load_rti_schedule_cache(username, max_age_seconds):
+    try:
+        with open(user_path(username, "rti_schedule_cache.json"), "r", encoding="utf-8") as handle:
+            cached = json.load(handle)
+        if time.time() - float(cached.get("cached_at", 0)) >= max_age_seconds:
+            return None
+        schedule = cached.get("schedule")
+        return schedule if isinstance(schedule, dict) else None
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def clear_rti_schedule_cache(username):
+    try:
+        os.remove(user_path(username, "rti_schedule_cache.json"))
+    except OSError:
+        pass

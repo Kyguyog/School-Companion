@@ -4,7 +4,7 @@
 <div class="page-title"><div><span class="eyebrow">Skyward</span><h1>Classes & grades</h1><p>{{ schedule.student }} · {{ schedule.school }}</p></div>
 <div class="page-actions"><form class="semester-picker" method="get"><label for="classTerm">Term</label><select id="classTerm" name="term" onchange="this.form.submit()"><option value="Q1" {% if term == 'Q1' %}selected{% endif %}>Term 1</option><option value="Q2" {% if term == 'Q2' %}selected{% endif %}>Term 2</option><option value="Q3" {% if term == 'Q3' %}selected{% endif %}>Term 3</option><option value="Q4" {% if term == 'Q4' %}selected{% endif %}>Term 4</option></select></form>{% if can_refresh %}<form method="post" action="{{ url_for('refresh_skyward') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary" type="submit">Refresh Skyward</button></form>{% endif %}</div></div>
 {% for day, classes in schedule.days.items() %}
-<section class="panel schedule-panel"><div class="section-head"><h2>Day {{ day }}</h2><span>{{ classes|length }} classes</span></div>
+<section class="panel schedule-panel {{ 'current-school-day' if calendar_configured and current_schedule_day == day|upper else '' }}"><div class="section-head"><h2>Day {{ day }}</h2><span>{% if calendar_configured and current_schedule_day == day|upper %}<span class="pill current">Today</span>{% endif %} {{ classes|length }} classes</span></div>
   <div class="table-wrap"><table><thead><tr><th>Period</th><th>Class</th><th>Teacher</th><th>Room</th><th>Grade</th></tr></thead><tbody>
   {% for class in classes %}{% set key = (class.code.split('/')[0]|trim|upper) ~ ':' ~ (class.period|upper) ~ ':' ~ ('sem1' if class.semester == 'Semester 1' else ('sem2' if class.semester == 'Semester 2' else 'all')) %}
   <tr><td><span class="period">{{ class.period }}</span></td><td><strong>{{ class.course }}</strong><small>{{ class.code }} · {{ class.semester }}</small></td><td>{{ class.teacher }}</td><td>{{ class.room }}</td><td class="grade-cell" data-grade-key="{{ key }}">{% set grade = namespace(mark='—') %}{% for item in cached_grades.get(key, []) %}{% if item.term|upper == term %}{% set grade.mark = item.grade %}{% endif %}{% endfor %}{{ grade.mark }}</td></tr>
@@ -12,7 +12,4 @@
 </section>
 {% endfor %}
 {% if not schedule.classes %}<div class="panel empty">No Skyward schedule is saved for this account.</div>{% endif %}
-{% endblock %}
-{% block scripts %}
-{% if can_refresh %}<script>window.SCHOOL_COMPANION_LOAD_GRADES = true;window.SCHOOL_COMPANION_GRADE_TERM = {{ term|tojson }};</script>{% endif %}
 {% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Calendar · School Companion{% endblock %}
+{% block content %}
+<div class="page-title"><div><span class="eyebrow">District calendar</span><h1>{{ calendar.name }}</h1><p>All imported school events and configured schedule days.</p></div><div class="page-actions">{% if calendar.configured %}<form method="post" action="{{ url_for('refresh_calendar') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary" type="submit">Refresh calendar</button></form>{% endif %}<a class="button secondary" href="{{ url_for('settings') }}">Calendar settings</a></div></div>
+{% if calendar.error %}<div class="notice error">Showing the last saved calendar. {{ calendar.error }}</div>{% endif %}
+{% if not calendar.configured %}
+<section class="panel empty"><h2>Add a district calendar</h2><p>Paste a public ICS calendar URL in Settings and define its schedule-day event names.</p><a class="button primary" href="{{ url_for('settings') }}">Set up calendar</a></section>
+{% else %}
+<section class="panel calendar-panel">
+  <div class="calendar-toolbar"><a class="icon-button" href="{{ url_for('calendar_page', month=month.previous) }}" aria-label="Previous month">←</a><h2>{{ month.title }}</h2><a class="icon-button" href="{{ url_for('calendar_page', month=month.next) }}" aria-label="Next month">→</a></div>
+  <div class="calendar-weekdays" aria-hidden="true">{% for name in ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun') %}<span>{{ name }}</span>{% endfor %}</div>
+  <div class="calendar-grid">
+  {% for week in month.weeks %}{% for day in week %}
+    <article class="calendar-date {{ 'outside-month' if not day.in_month else '' }} {{ 'today' if day.today else '' }} {{ 'schedule-day' if day.label else '' }}">
+      <div class="calendar-date-head"><time datetime="{{ day.date.isoformat() }}">{{ day.date.day }}</time>{% if day.label %}<span class="pill current">{{ day.label }} Day</span>{% endif %}</div>
+      <div class="calendar-events">{% for event in day.events %}<div class="calendar-event {{ 'day-event' if day.label else '' }}" title="{{ event.description }}">{{ event.summary }}</div>{% endfor %}</div>
+    </article>
+  {% endfor %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

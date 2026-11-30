@@ -14,7 +14,22 @@
   </section>
 
   <section class="panel settings-section">
-    <div class="section-head"><div><span class="eyebrow">First priority</span><h2>Grade-aware classes</h2><p>When a class is at or below its threshold, its RTI keyword moves ahead of the normal list.</p></div><label class="semester-picker" for="settingsSemester">Semester<select id="settingsSemester" onchange="window.location='{{ url_for('settings') }}?semester='+this.value"><option value="sem1" {% if semester == 'sem1' %}selected{% endif %}>Semester 1</option><option value="sem2" {% if semester == 'sem2' %}selected{% endif %}>Semester 2</option></select></label></div>
+    <div class="section-head"><div><span class="eyebrow">District calendar</span><h2>School-day calendar</h2><p>Add a public ICS feed, then define which event names represent schedule days.</p></div>{% if config.calendar_url %}<a class="text-link" href="{{ url_for('calendar_page') }}">Open calendar</a>{% endif %}</div>
+    <label class="calendar-url-field">Public ICS calendar URL<input name="calendar_url" type="url" value="{{ config.calendar_url }}" placeholder="https://…/calendar.ics"></label>
+    <div class="section-head calendar-rule-heading"><div><h3>Schedule day definitions</h3><p>Labels can be A, B, Blue, Gold, or another schedule name. Keywords are matched against imported event titles.</p></div><button class="secondary compact" id="addCalendarRule" type="button">Add day type</button></div>
+    <div id="calendarRules" class="calendar-rule-list">
+      {% for rule in calendar_rules %}
+      <div class="calendar-rule-row">
+        <select name="calendar_rule_label[]" aria-label="Schedule day"><option value="A" {% if rule.label == 'A' %}selected{% endif %}>A Day</option><option value="B" {% if rule.label == 'B' %}selected{% endif %}>B Day</option></select>
+        <input name="calendar_rule_keyword[]" value="{{ rule.keyword }}" placeholder="Event keyword, e.g. A Day">
+        <button type="button" class="icon-button danger remove-calendar-rule" aria-label="Remove day type">×</button>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel settings-section">
+    <div class="section-head"><div><span class="eyebrow">First priority</span><h2>Grade-aware classes</h2><p>When a class is at or below its threshold, its RTI teacher keyword moves ahead of the normal list.</p></div><label class="semester-picker" for="settingsSemester">Semester<select id="settingsSemester" onchange="window.location='{{ url_for('settings') }}?semester='+this.value"><option value="sem1" {% if semester == 'sem1' %}selected{% endif %}>Semester 1</option><option value="sem2" {% if semester == 'sem2' %}selected{% endif %}>Semester 2</option></select></label></div>
     <label class="switch-row feature-switch"><span><strong>Use grades to prioritize RTI</strong><small>Off by default. Requires a saved Skyward password.</small></span><input type="checkbox" name="grade_priority_enabled" value="1" {% if config.grade_priority_enabled %}checked{% endif %}></label>
     {% if classes %}<div class="class-priority-list">
     {% for class in classes %}
@@ -22,7 +37,7 @@
         <input type="hidden" name="class_key[]" value="{{ class.key }}">
         <label class="class-toggle"><input type="checkbox" name="class_enabled[]" value="{{ class.key }}" {% if class.enabled %}checked{% endif %}><span><strong>{{ class.course }}</strong><small>Period {{ class.period }} · current grade {{ class.current_grade }}</small></span></label>
         <label>Trigger at or below<select name="threshold[]">{% for grade in grade_choices %}<option value="{{ grade }}" {% if class.threshold == grade %}selected{% endif %}>{{ grade }}</option>{% endfor %}</select></label>
-        <label>RTI session keyword<input name="match_keyword[]" value="{{ class.match_keyword }}" placeholder="Session name keyword"></label>
+        <label>RTI teacher keyword<input name="match_keyword[]" value="{{ class.match_keyword }}" placeholder="Teacher name keyword"></label>
       </div>
     {% endfor %}</div>{% else %}<p class="empty">Refresh Skyward to load classes.</p>{% endif %}
   </section>
@@ -43,4 +58,5 @@
   <div class="sticky-save"><button class="primary" type="submit">Save all settings</button></div>
 </form>
 <template id="ruleTemplate"><div class="rule-row"><span class="drag-index"></span><select name="category[]">{% for value, label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select><input name="keyword[]" placeholder="Keyword"><div class="rule-actions"><button type="button" class="icon-button move-up" aria-label="Move rule up">↑</button><button type="button" class="icon-button move-down" aria-label="Move rule down">↓</button><button type="button" class="icon-button danger remove-rule" aria-label="Remove rule">×</button></div></div></template>
+<template id="calendarRuleTemplate"><div class="calendar-rule-row"><select name="calendar_rule_label[]" aria-label="Schedule day"><option value="A">A Day</option><option value="B">B Day</option></select><input name="calendar_rule_keyword[]" placeholder="Event keyword, e.g. A Day"><button type="button" class="icon-button danger remove-calendar-rule" aria-label="Remove day type">×</button></div></template>
 {% endblock %}

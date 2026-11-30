@@ -25,6 +25,7 @@ GRADE_ORDER = {
     "P": 12,
 }
 GRADE_CHOICES = ["F", "D-", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"]
+SKYWARD_CACHE_TTL = 10 * 60
 
 
 def current_semester(now=None):
@@ -132,6 +133,13 @@ def refresh_skyward(username, password=None, include_grades=False):
     return result
 
 
+def skyward_cache_is_fresh(username):
+    return (
+        storage.cache_is_fresh(username, "schedule.html", SKYWARD_CACHE_TTL)
+        and storage.cache_is_fresh(username, "grades.json", SKYWARD_CACHE_TTL)
+    )
+
+
 def latest_grade(grades):
     for item in reversed(grades or []):
         mark = str(item.get("grade", "")).upper().strip()
@@ -157,10 +165,10 @@ def grade_priority_rules(config, schedule_data, grades):
             continue
         mark = latest_grade(grades.get(row["key"], []))
         threshold = setting.get("threshold") or "F"
-        keyword = (setting.get("match_keyword") or row.get("course") or "").strip()
+        keyword = (setting.get("match_keyword") or row.get("teacher") or "").strip()
         if keyword and grade_is_at_or_below(mark, threshold):
             rules.append({
-                "category": "session",
+                "category": "teacher",
                 "keyword": keyword,
                 "source": "grade",
                 "class_name": row.get("course", "Class"),

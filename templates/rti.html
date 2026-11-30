@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% block title %}RTI · School Companion{% endblock %}
 {% block content %}
-<div class="page-title"><div><span class="eyebrow">RTI Scheduler</span><h1>Your intervention schedule</h1><p>Choose sessions manually or let grade-aware priorities handle open days.</p></div><a class="button secondary" href="{{ url_for('settings') }}">Automation settings</a></div>
+<div class="page-title"><div><span class="eyebrow">RTI Scheduler</span><h1>Your intervention schedule</h1><p>Choose sessions manually or let grade-aware priorities handle open days.</p></div><div class="page-actions">{% if connected %}<form method="post" action="{{ url_for('refresh_rti') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary" type="submit">Refresh RTI</button></form>{% endif %}<a class="button secondary" href="{{ url_for('settings') }}">Automation settings</a></div></div>
+{% if rti_from_cache %}<p class="muted cache-note">Showing a saved RTI schedule from the last 10 minutes.</p>{% endif %}
 {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
 {% if not connected %}<section class="panel empty"><h2>Connect RTI first</h2><p>Add your ClassLink email and password in Settings.</p><a class="button primary" href="{{ url_for('settings') }}">Connect RTI</a></section>
 {% elif schedule %}
   {% for day in schedule.days %}
-  <section class="panel rti-day {{ 'disabled' if not day.selectable else '' }} {{ 'locked' if day.locked else '' }}">
-    <div class="section-head"><div><h2>{{ day.name }}</h2><span>{{ day.status }}</span></div>{% if day.locked %}<span class="pill locked">Locked</span>{% elif day.selectable %}<span class="pill {{ 'good' if day.sessions else 'warn' }}">{{ 'Chosen' if day.sessions else 'Needs a session' }}</span>{% endif %}</div>
+  <section class="panel rti-day {{ 'disabled' if not day.selectable else '' }} {{ 'locked' if day.locked else '' }} {{ 'current-school-day' if calendar_configured and day.today else '' }}">
+    <div class="section-head"><div><h2>{{ day.name }}</h2><span>{{ day.status }}{% if day.calendar_day_label %} · {{ day.calendar_day_label }} Day{% endif %}</span></div><div class="pill-row">{% if calendar_configured and day.today %}<span class="pill current">Today</span>{% endif %}{% if day.locked %}<span class="pill locked">Locked</span>{% elif day.selectable %}<span class="pill {{ 'good' if day.sessions else 'warn' }}">{{ 'Chosen' if day.sessions else 'Needs a session' }}</span>{% endif %}</div></div>
     {% if day.sessions %}<ul class="session-list">{% for item in day.sessions %}<li><div><strong>{{ item.name }}</strong><span>{{ item.instructor.firstName }} {{ item.instructor.lastName }}</span></div><span>{{ item.room }}</span></li>{% endfor %}</ul>{% else %}<p class="empty">No session selected.</p>{% endif %}
     {% if day.selectable %}<a class="button secondary full" href="{{ url_for('rti_choose', day_id=day.schedule_id, name=day.name, changing='1' if day.sessions else '0') }}">{{ 'Change session' if day.sessions else 'Choose session' }}</a>{% endif %}
   </section>

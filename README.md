@@ -11,9 +11,11 @@ A unified local Flask app for Skyward schedules/grades and RTI Scheduler.
 - RTI auto-selection at local midnight and noon
 - Manual normal and forceful checks; forceful checks may replace existing RTI selections
 - Grade-aware RTI priorities evaluated before the normal priority list
-- Per-class enable switch, grade threshold (default `F`), and RTI session keyword
+- Per-class enable switch, grade threshold (default `F`), and RTI teacher keyword
 - Term 1–4 selector on Classes that defaults to the current quarter
 - Semester 1 / Semester 2 selector for grade-priority settings
+- Configurable public ICS district calendar with reusable A/B-style day definitions
+- Full month calendar, site-wide events, and current/next school-day indicators
 - Dark mode enabled by default, with a persistent light-mode toggle
 
 The grade-aware feature and every per-class switch are off by default. A class

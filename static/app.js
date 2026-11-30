@@ -3,7 +3,10 @@
   function updateThemeButton() {
     if (!themeToggle) return;
     const dark = document.documentElement.dataset.theme !== 'light';
-    themeToggle.textContent = dark ? 'Light mode' : 'Dark mode';
+    const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    themeToggle.textContent = dark ? '☀' : '☾';
+    themeToggle.setAttribute('aria-label', label);
+    themeToggle.setAttribute('title', label);
     themeToggle.setAttribute('aria-pressed', String(dark));
   }
   if (themeToggle) {
@@ -40,6 +43,18 @@
       updateRules();
     });
     updateRules();
+  }
+
+  const calendarRules = document.getElementById('calendarRules');
+  if (calendarRules) {
+    calendarRules.addEventListener('click', event => {
+      if (event.target.closest('.remove-calendar-rule')) {
+        event.target.closest('.calendar-rule-row').remove();
+      }
+    });
+    document.getElementById('addCalendarRule').addEventListener('click', () => {
+      calendarRules.appendChild(document.getElementById('calendarRuleTemplate').content.cloneNode(true));
+    });
   }
 
   if (window.SCHOOL_COMPANION_LOAD_GRADES) {
