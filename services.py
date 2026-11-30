@@ -259,5 +259,8 @@ def run_auto_choice(username, config=None, force_existing=False):
             source = "grade priority" if matched_rule.get("source") == "grade" else "priority list"
             report["enrolled"].append(f"{day['name']}: {pick['name']} ({source})")
         except Exception as exc:
-            report["errors"].append(f"{day.get('name', 'Day')}: {exc}")
+            day_name = day.get("name", "Day")
+            report["errors"].append(f"{day_name}: {exc}")
+            report["log"].append(f"{day_name}: skipped after enrollment failed.")
+            continue
     return report
