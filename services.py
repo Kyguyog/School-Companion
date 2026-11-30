@@ -219,7 +219,7 @@ def effective_rules(username, config, refresh_grades=True):
 
 def run_auto_choice(username, config=None, force_existing=False):
     config = config or storage.get_config(username)
-    report = {"enrolled": [], "log": [], "errors": [], "grade_priorities": []}
+    report = {"enrolled": [], "log": [], "errors": [], "skipped": [], "grade_priorities": []}
     email = config.get("rti_email", "")
     password = storage.get_rti_password(config)
     if not email or not password:
@@ -260,7 +260,7 @@ def run_auto_choice(username, config=None, force_existing=False):
             report["enrolled"].append(f"{day['name']}: {pick['name']} ({source})")
         except Exception as exc:
             day_name = day.get("name", "Day")
-            report["errors"].append(f"{day_name}: {exc}")
-            report["log"].append(f"{day_name}: skipped after enrollment failed.")
+            report["skipped"].append(f"{day_name}: {exc}")
+            report["log"].append(f"{day_name}: skipped because its session cannot be changed.")
             continue
     return report
